@@ -1,0 +1,41 @@
+name: Build ddraw (effects)
+
+# Builds ddraw_effects.dll (the FX variant, which this source is) on a Windows
+# runner so the XWAU-on-Linux effort can iterate on the ultrawide concourse fix
+# without a round trip to upstream.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+
+      - name: NuGet restore
+        run: nuget restore impl11\impl11.sln
+        continue-on-error: true
+
+      - name: Build (Release|Win32)
+        run: msbuild impl11\impl11.sln /p:Configuration=Release /p:Platform=Win32 /m
+
+      - name: Collect ddraw DLL
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Get-ChildItem -Recurse -Filter 'ddraw*.dll' |
+            Where-Object { $_.FullName -notmatch '\\(obj|packages|out)\\' } |
+            ForEach-Object { Write-Host "found: $($_.FullName) ($($_.Length))"; Copy-Item $_.FullName -Destination "out\$($_.Name)" -Force }
+          Get-ChildItem out -ErrorAction SilentlyContinue | Format-Table Name,Length
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ddraw-dll
+          path: out/**
+          if-no-files-found: warn
