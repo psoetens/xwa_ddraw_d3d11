@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Get-ChildItem -Recurse -Filter 'ddraw*.dll' |
+          Get-ChildItem -Recurse -Include 'ddraw*.dll','ddraw*.map','ddraw*.pdb' |
             Where-Object { $_.FullName -notmatch '\\(obj|packages|out)\\' } |
             ForEach-Object { Write-Host "found: $($_.FullName) ($($_.Length))"; Copy-Item $_.FullName -Destination "out\$($_.Name)" -Force }
           Get-ChildItem out -ErrorAction SilentlyContinue | Format-Table Name,Length
