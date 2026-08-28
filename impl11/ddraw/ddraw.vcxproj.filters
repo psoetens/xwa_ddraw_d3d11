@@ -166,6 +166,9 @@
     <ClCompile Include="XwaTextureData.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
+    <ClCompile Include="VaSnapshot.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
     <ClCompile Include="hookexe.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>

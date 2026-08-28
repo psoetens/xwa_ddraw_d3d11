@@ -3,6 +3,7 @@
 // Extended for VR by Leo Reyes (c) 2019
 
 #include "targetver.h"
+#include "VaSnapshot.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define STRICT
@@ -1616,6 +1617,9 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
 			{
 				CloseHandle(threadHandle);
 			}
+
+			// Debug: allocator-eye snapshots of the 32-bit address space (no-op unless va_snapshots\enable exists).
+			StartVaSnapshotThread();
 		}
 
 		log_debug("[DBG] **********************");

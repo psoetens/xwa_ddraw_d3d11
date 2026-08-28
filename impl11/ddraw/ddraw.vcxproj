@@ -179,6 +179,7 @@ copy /Y $(TargetPath) "C:\Program Files (x86)\GOG Galaxy\Games\XWAU2025-Full-1.0
     <ClCompile Include="XwaDrawRadarHook.cpp" />
     <ClCompile Include="XwaDrawTextHook.cpp" />
     <ClCompile Include="XwaTextureData.cpp" />
+    <ClCompile Include="VaSnapshot.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ActiveCockpit.h" />
@@ -250,6 +251,7 @@ copy /Y $(TargetPath) "C:\Program Files (x86)\GOG Galaxy\Games\XWAU2025-Full-1.0
     <ClInclude Include="XWAFramework.h" />
     <ClInclude Include="XWAObject.h" />
     <ClInclude Include="XwaTextureData.h" />
+    <ClInclude Include="VaSnapshot.h" />
     <ClInclude Include="XWATypes.h" />
     <ClInclude Include="XwaDrawBracketHook.h" />
     <ClInclude Include="XwaDrawRadarHook.h" />

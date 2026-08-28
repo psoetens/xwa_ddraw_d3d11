@@ -50,6 +50,7 @@ Backdrops messages look like:
 #include "SteamVRRenderer.h"
 #include "DirectSBSRenderer.h"
 #include "XwaTextureData.h"
+#include "VaSnapshot.h"
 
 #include <DDSTextureLoader.h>
 #include <WICTextureLoader.h>
@@ -2694,6 +2695,7 @@ void LoadMissionCubeMaps()
 		const int dot = mission.find_last_of('.');
 		mission = mission.substr(0, dot) + ".ini";
 		log_debug("[DBG] [CUBE] Loading ini: %s", mission.c_str());
+		WriteVaSnapshot("mission_load");   // debug: allocator-eye VA snapshot at mission-load start
 
 		auto lines = GetFileLines(mission, "SkyBoxes");
 		if (lines.size() <= 0)

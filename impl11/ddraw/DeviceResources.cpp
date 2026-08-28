@@ -201,6 +201,7 @@
 #include <vector>
 #include "SteamVR.h"
 #include "globals.h"
+#include "VaSnapshot.h"
 #include "VRConfig.h"
 #include "effects.h"
 
@@ -1684,6 +1685,7 @@ HRESULT DeviceResources::OnSizeChanged(HWND hWnd, DWORD dwWidth, DWORD dwHeight)
 	 */
 	HRESULT hr;
 	const char* step = "";
+	WriteVaSnapshot("pre_resize");   // debug: allocator-eye VA snapshot (off unless va_snapshots\enable exists)
 	DXGI_FORMAT oldFormat;
 
 	//log_debug("[DBG] OnSizeChanged, dwWidth,Height: %d, %d", dwWidth, dwHeight);
@@ -4218,6 +4220,7 @@ out:
 		messageShown = true;
 	}
 
+	WriteVaSnapshot("post_resize");
 	return hr;
 }
 
