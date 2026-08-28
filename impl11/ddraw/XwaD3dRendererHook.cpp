@@ -2327,6 +2327,23 @@ bool LoadCubeMap(const std::string path,
 		return false;
 	log_debug("[DBG] [CUBE] Loading files under [%s]", path.c_str());
 
+	// Release the previous cube map BEFORE decoding the new faces. Decoding a face needs one
+	// large contiguous allocation (a 4096x4096 face is 64MB) and XWA is a 32-bit process, so
+	// holding the old cube texture (6 faces plus mips) while the new face is decoded can
+	// exhaust the address space: the load then fails with E_OUTOFMEMORY and the cube map is
+	// lost on every reload, e.g. when returning from a mission. The caller gates rendering on
+	// our return value, so leaving these null when we fail is safe.
+	if (*cubeTexture != nullptr)
+	{
+		(*cubeTexture)->Release();
+		*cubeTexture = nullptr;
+	}
+	if (*cubeTextureSRV != nullptr)
+	{
+		(*cubeTextureSRV)->Release();
+		*cubeTextureSRV = nullptr;
+	}
+
 	D3D11_BOX box;
 	box.left   = 0;
 	box.top    = 0;
@@ -2416,9 +2433,7 @@ bool LoadCubeMap(const std::string path,
 				cubeSRVDesc.TextureCube.MipLevels       = -1;
 				cubeSRVDesc.TextureCube.MostDetailedMip = 0;
 
-				if (*cubeTexture != nullptr) (*cubeTexture)->Release();
-				if (*cubeTextureSRV != nullptr) (*cubeTextureSRV)->Release();
-
+				// (the previous cube map was already released before this loop)
 				res = device->CreateTexture2D(&cubeDesc, nullptr, cubeTexture);
 				if (FAILED(res))
 				{
