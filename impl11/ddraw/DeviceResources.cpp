@@ -1733,6 +1733,14 @@ HRESULT DeviceResources::OnSizeChanged(HWND hWnd, DWORD dwWidth, DWORD dwHeight)
 	ReloadInterdictionMap();
 	//ResetRawMouseInput();
 	ResetMissionCubeMaps();
+	// Release the texture scratch buffers here as well. ClearTextureBuffers() otherwise only runs
+	// from the 3D Present, so after a mission load the buffers -- w*h*bpp/8*2 for the largest texture
+	// seen, 134 MB for a 4096x4096 surface, plus g_colorMapBuffer/g_illumMapBuffer -- stay allocated
+	// through every 2D screen. XWA is a 32-bit process and its address space fragments badly across
+	// mission cycles (largest free run measured at 73 MB after one mission); freeing these at the
+	// concourse<->flight transition returns two of the largest contiguous blocks exactly when the next
+	// load needs them. They are re-created on demand by TextureSurface::Lock.
+	ClearTextureBuffers();
 	if (IsZIPReaderLoaded() && g_bCleanupZIPDirs)
 		DeleteAllTempZIPDirectories();
 	this->ResetExtraTextures();
